@@ -269,86 +269,69 @@ void KargoSilme()
 
 void KargoDuzenleme()
 {
-	 char aranan[80];
-     char secim= ' ';
-     bool var=false;
-     
-    ifstream oku("kargo.dat",ios::binary |ios::app);
-	
-	oku.seekg(0,ios::end);
+    char aranan[80];
+    char secim;
+    bool bulundu = false;
 
-	int kayitsayisi=oku.tellg()/sizeof(kargo);
-		
-     cout<<"Kaydini Duzelteceginiz Kargo Adini Giriniz: ";
-     cin>>aranan;
+    ifstream oku("kargo.dat", ios::binary);
+    ofstream yedek("Yedek.dat", ios::binary | ios::app);
 
-     for(int i=0;i<kayitsayisi;i++)
-     {
-            oku.seekg(i*sizeof(kargo));
-			oku.read((char*)&kargo, sizeof(kargo));
-			
-     		if(strcmp(kargo.kargoadi,aranan)==0)
-     		  {
-     		  	
-                cout<<endl;
-                cout<<"Kargonun";
-                cout<<"\nAdi : "<<kargo.kargoadi;
-                cout<<"\nGondereninin Adi: "<<kargo.gonderen;
-                cout<<"\nAlicisinin Adi: "<<kargo.alici;
-                cout << "\nAgirligi: "<< kargo.agirlik <<" kg ";
-         	 	cout << "Durumu: "<< kargo.alici;			  
-                 
-                  cout<<"\n\nDuzeltmek Istediginiz Kayit Bu Mu? [E/H] : ";
-                  secim=getche();
-                  if(secim == 'E' || secim == 'e')
-                  {
-                     	var=true;
-                        ofstream dosya("Yedek.dat",ios::app|ios::binary);
-                        cout << "\nKargo Adi Giriniz: ";
-						cin>> kargo.kargoadi;
-						cout << "Gonderenin Adini Giriniz: ";
-						cin>> kargo.gonderen;
-						cout << "Alicinin Adini Giriniz: ";
-						cin>> kargo.alici;
-						cout << "Kargonun Agirligini Giriniz: ";
-						cin>> kargo.agirlik;
-						cout << "Kargonun Durumunu Giriniz: ";
-						cin>> kargo.kargodurumu;
-						cout << endl;
-		  
-                        dosya.write((char*)&kargo, sizeof(kargo));
-                        dosya.close();
-            	  }
-            	 else
-                 	{
-                         Kargo yedekkargo;
-                         ofstream y_dosya;
-                         y_dosya.open("Yedek.dat",ios::app|ios::binary);
-                         
-                    	strcpy(yedekkargo.kargoadi,kargo.kargoadi);
-                		strcpy(yedekkargo.gonderen,kargo.gonderen);
-                		strcpy(yedekkargo.alici,kargo.alici);
-                		yedekkargo.agirlik = kargo.agirlik;
-               			strcpy(yedekkargo.kargodurumu,kargo.kargodurumu);
-                         
-             			 y_dosya.write((char*)&yedekkargo, sizeof(yedekkargo));
-                         y_dosya.close();
-                   }
-     }
- }
-    oku.close();
-    if(var)
+    if(!oku)
     {
-               remove("kargo.dat");
-               rename("Yedek.dat","kargo.dat");
-               cout<<"\nKayit Duzenlendi."<<endl;
+        cout << "Dosya acilamadi!" << endl;
+        return;
+    }
+
+    cout << "Kaydini Duzelteceginiz Kargo Adini Giriniz: ";
+    cin >> aranan;
+
+    while(oku.read((char*)&kargo, sizeof(kargo)))
+    {
+        if(strcmp(kargo.kargoadi, aranan) == 0)
+        {
+            bulundu = true;
+
+            cout << "\nKargo Bilgileri";
+            cout << "\nAdi      : " << kargo.kargoadi;
+            cout << "\nGonderen : " << kargo.gonderen;
+            cout << "\nAlici    : " << kargo.alici;
+            cout << "\nAgirlik  : " << kargo.agirlik << " kg";
+            cout << "\nDurum    : " << kargo.kargodurumu;
+
+            cout << "\n\nBu kaydi duzeltmek ister misiniz? (E/H): ";
+            secim = getche();
+
+            if(secim == 'E' || secim == 'e')
+            {
+                cout << "\n\nYeni Kargo Adi: ";
+                cin >> kargo.kargoadi;
+                cout << "Yeni Gonderen: ";
+                cin >> kargo.gonderen;
+                cout << "Yeni Alici: ";
+                cin >> kargo.alici;
+                cout << "Yeni Agirlik: ";
+                cin >> kargo.agirlik;
+                cout << "Yeni Durum: ";
+                cin >> kargo.kargodurumu;
+            }
+        }
+
+        yedek.write((char*)&kargo, sizeof(kargo));
+    }
+
+    oku.close();
+    yedek.close();
+
+    if(bulundu)
+    {
+        remove("kargo.dat");
+        rename("Yedek.dat", "kargo.dat");
+        cout << "\n\nKayit basariyla duzenlendi." << endl;
     }
     else
     {
-               remove("Yedek.dat");
-               cout<<"\nKayit Bulunamadi"<<endl;                  
+        remove("Yedek.dat");
+        cout << "\n\nKayit bulunamadi." << endl;
     }
-
 }
-
 
